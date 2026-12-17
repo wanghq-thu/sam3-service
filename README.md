@@ -71,6 +71,18 @@ with SAM3Client() as client:
         print(result.frame_id, obj.object_id, obj.visible, obj.box)
 ```
 
+## Replay a video
+
+With the server running, install OpenCV on the video client if missing. From the checkout, run
+
+```bash
+PYTHONPATH=. python examples/track_video.py data/books.mp4 --rank 1 --limit 64 --output outputs/trial-01
+```
+
+Use a fresh output directory. The example detects book spines once and tracks the selected instance. Change `--prompt` for other objects. The rank is one-based, ordered by the horizontal center of each bounding box. The first frame counts toward both the client limit and the server's `--max-frames`. For a longer clip, increase both limits with memory monitoring.
+
+`overlay.mp4` plays at the source frame rate. `timings.csv` includes mask area, bounding box and timings per frame. RPC time starts after JPEG encoding and ends after response decoding. Replay throughput also includes local video I/O and drawing. Neither a stable ID nor a nonempty mask proves that the same object was tracked correctly.
+
 ## Protocol and limitations
 
 - [sam3.v1](sam3_service/api.proto) defines Detect (unary) and Track (bidirectional streaming). The client accepts RGB uint8 arrays, PIL images, or JPEG/PNG bytes. Apply EXIF rotation first if needed. Returned masks are boolean arrays at original resolution. Boxes are half-open XYXY. Empty masks have empty boxes.
