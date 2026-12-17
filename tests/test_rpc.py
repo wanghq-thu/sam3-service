@@ -1,4 +1,5 @@
 import unittest
+import socket
 import grpc
 import numpy as np
 from sam3_service import SAM3Client, api_pb2 as pb
@@ -8,7 +9,10 @@ from sam3_service.server import make_server
 
 class TestLoopback(unittest.TestCase):
     def setUp(self):
-        server, port = make_server(DemoBackend(), max_frames=4)
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        server, port = make_server(DemoBackend(), port=port, max_frames=4)
         server.start()
         self.addCleanup(lambda: server.stop(0).wait(3))
         self.c = self.enter_client(port)
