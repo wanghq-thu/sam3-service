@@ -1,8 +1,18 @@
 # sam3-service
 
-A Python client and gRPC server for text-prompted instance segmentation and mask-initialized video tracking. The client requires no PyTorch installation. The server loads separate Hugging Face Transformers models for search and tracking.
+**Find objects by text, then track the masks you choose.** Run SAM 3 on a GPU server and stream frames from a lightweight Python client over gRPC. The client needs no PyTorch installation.
 
-[中文开发与发布流程](docs/guide.zh-CN.md)
+[中文说明](docs/guide.zh-CN.md) · [Python client](#python-client) · [GPU setup](#run-real-inference-on-the-gpu-host) · [Protocol](sam3_service/api.proto)
+
+![SAM 3 segments book spines and tracks three selected books as the camera moves](docs/assets/preview.gif)
+
+**Try the interactive replay** — After cloning or extracting the repository, open [docs/index.html](docs/index.html) in a browser with H.264 support. Drag the divider, toggle a mask or step through a frame at a time. No server or GPU is needed for playback.
+
+The prompt `book spine` returned 21 instances. We seeded one stream with the 5th, 10th and 15th masks from the left. The GIF shows an excerpt. The full 295-frame replay includes the point where the spines go out of view. All three masks are empty from frame 212 onward (zero-based).
+
+The video plays at 30 fps. On one RTX 4090, this run took 671 ms for detection and a median of 437 ms per tracking frame for all three objects combined. These are server processing times for this clip.
+
+## How it works
 
 ```mermaid
 flowchart LR

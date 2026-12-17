@@ -1,5 +1,15 @@
 # sam3-service 开发、验证与发布
 
+![书脊分割对比和三个目标的跟踪回放](assets/preview.gif)
+
+下载并解压完整仓库，用支持 H.264 的浏览器打开 [index.html](index.html)，点击右上角的“中文”。页面在本地回放实测数据，无需启动服务或安装模型。
+
+- **检测分割**　首帧使用 `book spine` 得到 21 个实例。拖动分隔线对比原图与掩膜，点击目标 ID 切换显示。百分比是检测分数。
+- **目标跟踪**　从左数第 5、10、15 个实例对应本次运行的 ID 13、20、15。点击“播放跟踪”查看 295 帧结果，可调速、暂停和逐帧查看。目标旁的数值是原始掩膜的像素数，页面使用简化轮廓绘制。
+- **目标离开视野**　帧号从 0 开始。第 209 帧起 ID 20 和 15 的掩膜为空，第 212 帧起三个掩膜均为空。回放没有执行 OCR 或重新搜索。
+
+本次单张 RTX 4090 实测首帧检测耗时 671 毫秒，三个目标一起跟踪时每帧服务端处理耗时中位数为 437 毫秒。原视频的播放速度为每秒 30 帧，实际推理速度请以处理耗时为准。
+
 ## 1. 划分服务边界
 
 | 组件 | 输入 | 输出和状态 |
@@ -77,17 +87,19 @@ PYTHONPATH=. python examples/track_video.py data/books.mp4 --prompt 'book spine'
 
 先在独立目录确认当前项目。若从源码压缩包开始，执行下面的初始化。已有 Git 历史时沿用原分支和仓库。
 
+公开前请完整查看 `docs/assets/books.mp4` 和 `docs/assets/preview.gif`，确认画面和背景可公开。静音处理只去除了音轨。若更换素材，请同步更新 `docs/assets/run.js` 的逐帧数据、预览动图和两份说明中的实测结果。
+
 ```bash
 pwd
 git init -b main
-git add .gitignore .github README.md docs pyproject.toml sam3_service examples tests
+git add .gitattributes .gitignore .github README.md docs pyproject.toml sam3_service examples tests
 git diff --cached --check
 git diff --cached --stat
 git ls-files
 git commit -m "feat: add SAM 3 detection and mask-seeded gRPC tracking"
 ```
 
-检查暂存区，确保没有权重、访问凭据、真实现场数据、内网地址或环境目录。以下路径二选一。
+提交前检查暂存区，确保没有权重、访问凭据、未经确认的现场数据、内网地址或环境目录。以下路径二选一。
 
 **新建私有仓库。** 使用有建仓权限的 GitHub 账户登录 GitHub CLI。将 OWNER 替换为自己的 GitHub 用户名或组织名。
 

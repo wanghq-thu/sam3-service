@@ -29,6 +29,7 @@ outputs/
 *.pem
 *.key
 *.mp4
+!docs/assets/books.mp4
 *.mov
 *.png
 *.jpg
