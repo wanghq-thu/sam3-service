@@ -1,0 +1,37 @@
+syntax = "proto3";
+package sam3.v1;
+
+service SAM3Service {
+  rpc Detect(DetectRequest) returns (Result);
+  rpc Track(stream TrackRequest) returns (stream Result);
+}
+
+message Frame {
+  uint64 id = 1;
+  bytes rgb = 2;  // JPEG or PNG, oriented as stored
+}
+message DetectRequest {
+  Frame frame = 1;
+  string prompt = 2;
+  optional float threshold = 3;
+}
+message Seed {
+  uint32 object_id = 1;
+  bytes mask_png = 2;  // 8-bit grayscale, nonzero = foreground
+}
+message TrackRequest {
+  Frame frame = 1;
+  repeated Seed seeds = 2;  // first frame only
+}
+message Instance {
+  uint32 object_id = 1;
+  bytes mask_png = 2;
+  repeated uint32 xyxy = 3;  // [left, top, right exclusive, bottom exclusive]
+  optional float score = 4; // detection probability or sigmoid of presence logit
+  bool visible = 5; // mask is non-empty
+}
+message Result {
+  uint64 frame_id = 1;
+  repeated Instance objects = 2;
+  float processing_ms = 3;
+}

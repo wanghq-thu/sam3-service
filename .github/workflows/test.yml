@@ -1,0 +1,21 @@
+name: RPC checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  loopback:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[dev]"
+      - run: python -m unittest discover -s tests -v
+      - name: Check generated protocol
+        run: |
+          python -m grpc_tools.protoc -I . --python_out=. --grpc_python_out=. sam3_service/api.proto
+          git diff --exit-code -- sam3_service/api_pb2.py sam3_service/api_pb2_grpc.py
